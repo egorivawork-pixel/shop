@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог — Simple-CL</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css" />
+  <script defer src="./js/cart.js"></script>
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/app.js"></script>
+  <script defer>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const data = await CatalogAPI.load();
+      const q = CatalogAPI.getQuery();
+
+      const title = document.getElementById("pageTitle");
+      const grid = document.getElementById("grid");
+      const genderSel = document.getElementById("gender");
+      const catSel = document.getElementById("category");
+      const saleSel = document.getElementById("sale");
+      const search = document.getElementById("search");
+      const sort = document.getElementById("sort");
+
+      // init from url
+      if (q.gender) genderSel.value = q.gender;
+      if (q.category) catSel.value = q.category;
+      if (q.sale) saleSel.value = q.sale;
+      if (q.q) search.value = q.q;
+
+      function apply() {
+        const g = genderSel.value;
+        const c = catSel.value;
+        const sale = saleSel.value;
+        const text = (search.value || "").trim().toLowerCase();
+        const s = sort.value;
+
+        let items = [...data.products];
+
+        if (g !== "all") items = items.filter(p => p.gender === g);
+        if (c !== "all") items = items.filter(p => p.category === c);
+        if (sale === "1") items = items.filter(p => p.isSale);
+
+        if (text) {
+          items = items.filter(p =>
+            (p.title || "").toLowerCase().includes(text) ||
+            (p.description || "").toLowerCase().includes(text)
+          );
+        }
+
+        if (s === "price_asc") items.sort((a,b)=>a.price-b.price);
+        if (s === "price_desc") items.sort((a,b)=>b.price-a.price);
+        if (s === "title_asc") items.sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+
+        const head = [];
+        if (g === "women") head.push("Женское");
+        if (g === "men") head.push("Мужское");
+        if (sale === "1") head.push("SALE");
+        if (!head.length) head.push("Каталог");
+        title.textContent = head.join(" • ");
+
+        grid.innerHTML = items.map(p => {
+          const badge = p.isSale ? `<span class="badge">SALE</span>` : "";
+          const old = p.oldPrice && p.oldPrice > p.price ? `<s>${p.oldPrice} ₽</s>` : "";
+          return `
+            <article class="product-card">
+              <div class="product-card__img" style="background-image:url('${(p.images && p.images[0]) ? p.images[0] : ""}')">IMG</div>
+              <div class="product-card__body">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <div style="font-weight:900">${escapeHtml(p.title)}</div>
+                  ${badge}
+                </div>
+                <div class="muted">${labelGender(p.gender)} • ${labelCategory(p.category)}</div>
+                <div class="price">${p.price} ₽ ${old}</div>
+                <div class="row">
+                  <a class="btn btn--ghost" href="./product.html?id=${encodeURIComponent(p.id)}">Подробнее</a>
+                  <button class="btn btn--primary" data-add="${escapeAttr(p.id)}">В корзину</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-add]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            Cart.add(btn.getAttribute("data-add"), 1, {});
+            updateCartBadges();
+          });
+        });
+      }
+
+      function labelGender(g){ return g === "women" ? "Женское" : "Мужское"; }
+      function labelCategory(c){
+        const m = {
+          dresses:"Платья",
+          tops:"Топы/футболки",
+          pants:"Брюки/джинсы",
+          tshirts:"Футболки",
+          sweatshirts:"Свитшоты"
+        };
+        return m[c] || c;
+      }
+
+      function escapeHtml(s){
+        return String(s ?? "").replace(/[&<>"']/g, ch => ({
+          "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+        }[ch]));
+      }
+      function escapeAttr(s){ return String(s ?? "").replace(/"/g, "&quot;"); }
+
+      [genderSel, catSel, saleSel, sort].forEach(el => el.addEventListener("change", apply));
+      search.addEventListener("input", () => { clearTimeout(search._t); search._t=setTimeout(apply, 150); });
+
+      apply();
+    });
+  </script>
+</head>
+
+<body>
+  <header class="nav nav--solid">
+    <div class="container nav__row">
+      <nav class="nav__left">
+        <a class="nav__link" href="./index.html">Главная</a>
+        <a class="nav__link" href="./catalog.html?gender=women">Женское</a>
+        <a class="nav__link" href="./catalog.html?gender=men">Мужское</a>
+        <a class="nav__link" href="./catalog.html?sale=1">SALE</a>
+      </nav>
+
+      <a class="nav__brand" href="./index.html">Simple-CL</a>
+
+      <div class="nav__right">
+        <a class="nav__link" href="./cart.html" style="display:flex;align-items:center;gap:8px;">
+          Корзина <span class="badge" data-cart-count hidden>0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="container page__head">
+      <div class="page__title" id="pageTitle">Каталог</div>
+
+      <div class="toolbar">
+        <select class="select" id="gender">
+          <option value="all">Все</option>
+          <option value="women">Женское</option>
+          <option value="men">Мужское</option>
+        </select>
+
+        <select class="select" id="category">
+          <option value="all">Все категории</option>
+          <option value="dresses">Платья</option>
+          <option value="tops">Топы/футболки (жен.)</option>
+          <option value="pants">Брюки/джинсы</option>
+          <option value="tshirts">Футболки (муж.)</option>
+          <option value="sweatshirts">Свитшоты</option>
+        </select>
+
+        <select class="select" id="sale">
+          <option value="0">Без фильтра SALE</option>
+          <option value="1">Только SALE</option>
+        </select>
+
+        <input class="search" id="search" placeholder="Поиск по названию..." />
+
+        <select class="select" id="sort">
+          <option value="default">Сортировка</option>
+          <option value="price_asc">Цена ↑</option>
+          <option value="price_desc">Цена ↓</option>
+          <option value="title_asc">По названию A→Я</option>
+        </select>
+      </div>
+
+      <div class="grid" id="grid"></div>
+      <div class="muted" style="padding-bottom:40px;">
+        Если товары не подгружаются при открытии двойным кликом — открой через VS Code “Live Server”. (У нас есть fallback, но лучше через Live Server.)
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <div class="footer__brand">Simple-CL</div>
+        <div class="footer__muted">Демо-каталог для дипломной работы.</div>
+      </div>
+      <div class="footer__links">
+        <a href="./index.html#contact">Контакты</a>
+        <a href="./index.html#delivery">Доставка</a>
+      </div>
+      <div class="footer__contacts">
+        <a class="footer__phone" href="./cart.html">Перейти в корзину</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

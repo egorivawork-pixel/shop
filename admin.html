@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Админка — Simple-CL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./js/data.js"></script>
+
+  <style>
+    .admin-grid{display:grid;gap:18px}
+    .admin-card{background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.06);padding:16px}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .row > *{flex:1}
+    .field{display:grid;gap:6px}
+    .field label{font-size:13px;color:#555}
+    .select,.input,.textarea{width:100%;padding:12px;border-radius:14px;border:1px solid #e3e0dc;outline:none;background:#fff}
+    .textarea{resize:vertical}
+    .admin-list{display:grid;gap:10px;margin-top:10px}
+    .item{border:1px solid #eee;border-radius:16px;padding:12px;display:grid;gap:8px}
+    .item-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;background:#f2f2f2;font-size:12px}
+    .pill.sale{background:#ffe7e7}
+    .item-img{width:88px;height:88px;border-radius:14px;background:#f2f2f2;background-size:cover;background-position:center}
+    .item-row{display:flex;gap:12px;align-items:flex-start}
+    .mono{font-family:ui-monospace, Menlo, Monaco, Consolas, monospace;font-size:12px}
+    .danger{background:#d83b3b;color:#fff;border:0}
+    .danger:hover{filter:brightness(.95)}
+    .ok{color:#2a7a2a;font-size:13px}
+    .warn{color:#b36b00;font-size:13px}
+  </style>
+</head>
+
+<body>
+
+<script>
+  const ADMIN_AUTH_KEY = "simplecl_admin_auth_v1";
+  if (localStorage.getItem(ADMIN_AUTH_KEY) !== "1") {
+    window.location.href = "./index.html";
+  }
+</script>
+
+<header class="nav static">
+  <div class="container nav__row">
+    <nav class="nav__left">
+      <a class="nav__link" href="./index.html">Главная</a>
+      <a class="nav__link" href="./women.html">Женское</a>
+      <a class="nav__link" href="./men.html">Мужское</a>
+      <a class="nav__link" href="./sale.html">SALE</a>
+      <a class="nav__link active" href="./admin.html">Админка</a>
+    </nav>
+
+    <a class="nav__brand" href="./index.html">Simple-CL</a>
+
+    <div class="nav__right">
+      <button class="btn btn--ghost" id="logout" type="button">Выйти</button>
+    </div>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container admin-grid">
+
+    <div class="admin-card">
+      <h1 class="section__title" style="margin:0 0 10px 0">Админка</h1>
+      <div class="card__text" style="margin-bottom:10px">
+        Каталог хранится в localStorage (кэш). При первом открытии он копируется из <span class="mono">data/catalog.json</span>.
+      </div>
+
+      <div class="row">
+        <button class="btn btn--ghost" id="btnReload" type="button">Обновить список</button>
+        <button class="btn btn--ghost" id="btnExport" type="button">Скачать текущий каталог (JSON)</button>
+        <button class="btn btn--ghost" id="btnClearCache" type="button">Очистить кэш каталога</button>
+      </div>
+
+      <div id="hint" class="ok" style="display:none;margin-top:10px">Сохранено ✅</div>
+      <div id="warn" class="warn" style="display:none;margin-top:10px"></div>
+    </div>
+
+    <div class="admin-card">
+      <h2 style="margin:0 0 12px 0">Добавить / изменить товар</h2>
+
+      <div class="row">
+        <div class="field">
+          <label>ID (авто)</label>
+          <input class="input" id="fId" disabled>
+        </div>
+        <div class="field">
+          <label>Название</label>
+          <input class="input" id="fTitle" placeholder="Например: Платье минимал">
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Раздел</label>
+          <select class="select" id="fGender">
+            <option value="women">Женское</option>
+            <option value="men">Мужское</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Категория</label>
+          <input class="input" id="fCategory" placeholder="dresses / tops / jeans ...">
+        </div>
+        <div class="field">
+          <label>SALE</label>
+          <select class="select" id="fSale">
+            <option value="0">Нет</option>
+            <option value="1">Да</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label>Цена</label>
+          <input class="input" id="fPrice" type="number" placeholder="3990">
+        </div>
+        <div class="field">
+          <label>Старая цена (для SALE)</label>
+          <input class="input" id="fOldPrice" type="number" placeholder="4990">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Картинка (URL)</label>
+        <input class="input" id="fImage" placeholder="https://...jpg">
+      </div>
+
+      <div class="field">
+        <label>Описание</label>
+        <textarea class="textarea" id="fDesc" rows="3" placeholder="Короткое описание..."></textarea>
+      </div>
+
+      <div class="row">
+        <button class="btn btn--primary" id="btnSave" type="button">Сохранить</button>
+        <button class="btn btn--ghost" id="btnClear" type="button">Очистить</button>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="row">
+        <div class="field">
+          <label>Поиск</label>
+          <input class="input" id="qSearch" placeholder="По названию...">
+        </div>
+        <div class="field">
+          <label>Фильтр</label>
+          <select class="select" id="qFilter">
+            <option value="all">Все</option>
+            <option value="women">Женское</option>
+            <option value="men">Мужское</option>
+            <option value="sale">SALE</option>
+          </select>
+        </div>
+      </div>
+
+      <h2 style="margin:12px 0 0 0">Товары (кликабельны)</h2>
+      <div class="admin-list" id="list"></div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  let state = { meta: {}, products: [] };
+  let editId = null;
+
+  const el = (id) => document.getElementById(id);
+
+  function showHint(text="Сохранено ✅") {
+    el("hint").textContent = text;
+    el("hint").style.display = "block";
+    setTimeout(() => el("hint").style.display = "none", 1200);
+  }
+
+  function showWarn(text) {
+    el("warn").textContent = text;
+    el("warn").style.display = "block";
+    setTimeout(() => el("warn").style.display = "none", 2500);
+  }
+
+  function uid() {
+    return "p" + Math.random().toString(16).slice(2, 10);
+  }
+
+  function normalize(p) {
+    return {
+      id: String(p.id || uid()),
+      title: String(p.title || "Товар"),
+      gender: p.gender === "men" ? "men" : "women",
+      category: String(p.category || ""),
+      price: Number(p.price || 0),
+      oldPrice: Number(p.oldPrice || 0),
+      isSale: Boolean(p.isSale),
+      images: Array.isArray(p.images) ? p.images : [],
+      description: String(p.description || "")
+    };
+  }
+
+  function resetForm() {
+    editId = null;
+    el("fId").value = "";
+    el("fTitle").value = "";
+    el("fGender").value = "women";
+    el("fCategory").value = "";
+    el("fSale").value = "0";
+    el("fPrice").value = "";
+    el("fOldPrice").value = "";
+    el("fImage").value = "";
+    el("fDesc").value = "";
+  }
+
+  function fillForm(p) {
+    editId = p.id;
+    el("fId").value = p.id;
+    el("fTitle").value = p.title;
+    el("fGender").value = p.gender;
+    el("fCategory").value = p.category;
+    el("fSale").value = p.isSale ? "1" : "0";
+    el("fPrice").value = p.price;
+    el("fOldPrice").value = p.oldPrice;
+    el("fImage").value = (p.images && p.images[0]) ? p.images[0] : "";
+    el("fDesc").value = p.description;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function saveState() {
+    CatalogAPI.saveOverride(state);
+    showHint();
+  }
+
+  function matches(p) {
+    const q = el("qSearch").value.trim().toLowerCase();
+    const f = el("qFilter").value;
+    if (q && !p.title.toLowerCase().includes(q)) return false;
+    if (f === "women") return p.gender === "women";
+    if (f === "men") return p.gender === "men";
+    if (f === "sale") return p.isSale === true;
+    return true;
+  }
+
+  function render() {
+    const list = el("list");
+    const items = state.products.filter(matches);
+
+    if (!items.length) {
+      list.innerHTML = `<div class="card__text">Товаров нет. Добавь первый товар выше.</div>`;
+      return;
+    }
+
+    list.innerHTML = items.map(p => {
+      const img = (p.images && p.images[0]) ? p.images[0] : "";
+      return `
+        <div class="item">
+          <div class="item-row">
+            <div class="item-img" style="background-image:url('${img}')"></div>
+            <div style="flex:1">
+              <div class="item-top">
+                <div>
+                  <b>${p.title}</b>
+                  <div class="mono">${p.id}</div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+                  <span class="pill">${p.gender}</span>
+                  ${p.isSale ? `<span class="pill sale">SALE</span>` : ``}
+                  ${p.category ? `<span class="pill">${p.category}</span>` : ``}
+                </div>
+              </div>
+
+              <div style="margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">
+                ${p.isSale && p.oldPrice ? `<s style="color:#999">${p.oldPrice} ₽</s>` : ``}
+                <b>${p.price} ₽</b>
+              </div>
+
+              <div class="card__text" style="margin-top:6px">${p.description || ""}</div>
+
+              <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn--ghost" data-edit="${p.id}" type="button">Изменить</button>
+                <button class="btn danger" data-del="${p.id}" type="button">Удалить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function upsert() {
+    const title = el("fTitle").value.trim();
+    if (!title) return showWarn("Введи название товара");
+
+    const isSale = el("fSale").value === "1";
+    const price = Number(el("fPrice").value || 0);
+    const oldPrice = Number(el("fOldPrice").value || 0);
+
+    const imgUrl = el("fImage").value.trim();
+    if (imgUrl && !/^https?:\/\/|^\.\//.test(imgUrl)) {
+      return showWarn("Картинка должна быть ссылкой http(s):// или путём ./images/...");
+    }
+
+    const p = normalize({
+      id: editId || uid(),
+      title,
+      gender: el("fGender").value,
+      category: el("fCategory").value.trim(),
+      isSale,
+      price,
+      oldPrice,
+      images: imgUrl ? [imgUrl] : [],
+      description: el("fDesc").value.trim()
+    });
+
+    const i = state.products.findIndex(x => x.id === p.id);
+    if (i >= 0) state.products[i] = p;
+    else state.products.unshift(p);
+
+    saveState();
+    render();
+    resetForm();
+    showHint("Сохранено ✅ (товар добавлен)");
+  }
+
+  function del(id) {
+    if (!confirm("Удалить товар?")) return;
+    state.products = state.products.filter(p => p.id !== id);
+    saveState();
+    render();
+    showHint("Удалено ✅");
+  }
+
+  function exportJSON() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "catalog.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  async function reloadFromStorageOrBase() {
+    state = await CatalogAPI.ensureOverrideFromBaseIfMissing();
+    if (!state || !Array.isArray(state.products)) state = { meta: {}, products: [] };
+    state.products = state.products.map(normalize);
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    await reloadFromStorageOrBase();
+    resetForm();
+
+    el("btnSave").addEventListener("click", upsert);
+    el("btnClear").addEventListener("click", resetForm);
+
+    el("qSearch").addEventListener("input", render);
+    el("qFilter").addEventListener("change", render);
+
+    el("btnReload").addEventListener("click", async () => {
+      await reloadFromStorageOrBase();
+      showHint("Обновлено ✅");
+    });
+
+    el("btnExport").addEventListener("click", exportJSON);
+
+    el("btnClearCache").addEventListener("click", async () => {
+      if (!confirm("Очистить кэш каталога? (вернётся к catalog.json)")) return;
+      CatalogAPI.clearOverride();
+      await reloadFromStorageOrBase();
+      showHint("Кэш очищен ✅");
+    });
+
+    el("list").addEventListener("click", (e) => {
+      const edit = e.target.closest("[data-edit]")?.dataset?.edit;
+      const delId = e.target.closest("[data-del]")?.dataset?.del;
+
+      if (edit) {
+        const p = state.products.find(x => x.id === edit);
+        if (p) fillForm(p);
+      }
+      if (delId) del(delId);
+    });
+
+    el("logout").addEventListener("click", () => {
+      localStorage.removeItem("simplecl_admin_auth_v1");
+      window.location.href = "./index.html";
+    });
+  });
+</script>
+
+</body>
+</html>

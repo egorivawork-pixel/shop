@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Товар — Simple-CL</title>
+
+  <link rel="stylesheet" href="./css/style.css" />
+  <script defer src="./js/data.js"></script>
+
+  <style>
+    .product-page{display:grid;gap:20px}
+    .product-wrap{
+      background:#fff;border-radius:18px;
+      box-shadow:0 12px 30px rgba(0,0,0,.06);
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1fr;
+    }
+    @media(min-width:980px){
+      .product-wrap{grid-template-columns:1.1fr .9fr}
+    }
+    .product-img{
+  min-height:420px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #f7f7f7;
+}
+    .product-info{padding:18px;display:grid;gap:12px}
+    .product-title{font-size:28px;font-weight:900;letter-spacing:.02em}
+    .product-price{display:flex;gap:10px;align-items:baseline}
+    .product-price s{color:#999}
+    .product-meta{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#f2f2f2;font-size:13px}
+    .pill.sale{background:#ffe7e7}
+    .divider{height:1px;background:#eee;margin:6px 0}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .select{
+      padding:10px 12px;border:1px solid #e6e6e6;border-radius:12px;background:#fff;font:inherit;
+    }
+    .qty{width:90px}
+  </style>
+</head>
+
+<body>
+
+<header class="nav static">
+  <div class="container nav__row">
+    <nav class="nav__left">
+      <a class="nav__link" href="./women.html">Женское</a>
+      <a class="nav__link" href="./men.html">Мужское</a>
+      <a class="nav__link" href="./sale.html">SALE</a>
+      <a class="nav__link" href="./admin.html">Админка</a>
+    </nav>
+
+    <a class="nav__brand" href="./index.html">Simple-CL</a>
+
+    <div class="nav__right">
+      <a class="nav__link" href="./cart.html">Корзина</a>
+    </div>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container product-page">
+
+    <a class="btn btn--ghost" href="javascript:history.back()">← Назад</a>
+
+    <div class="product-wrap" id="productWrap" hidden>
+      <div class="product-img" id="productImg"></div>
+
+      <div class="product-info">
+        <div class="product-title" id="productTitle">Товар</div>
+
+        <div class="product-price" id="productPrice"></div>
+
+        <div class="product-meta" id="productMeta"></div>
+
+        <div class="divider"></div>
+
+        <div id="productDesc" class="card__text"></div>
+
+        <div class="divider"></div>
+
+        <div class="row">
+          <select class="select" id="colorSelect" hidden></select>
+          <select class="select" id="sizeSelect" hidden></select>
+          <input class="select qty" id="qty" type="number" min="1" value="1" />
+        </div>
+
+        <div class="row">
+          <button class="btn btn--primary" id="btnAdd">Добавить в корзину</button>
+          <a class="btn btn--ghost" href="./cart.html">Перейти в корзину</a>
+        </div>
+
+        <div class="mini" id="hint" style="color:#777;font-size:13px">
+          Демо: корзина хранится в браузере (localStorage).
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-card" id="notFound" style="display:none;background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.06);padding:16px">
+      <b>Товар не найден.</b>
+      <div style="margin-top:8px">
+        Проверь ссылку вида <code>product.html?id=...</code>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const CART_KEY = "simplecl_cart_v1";
+
+  function getId() {
+    const params = new URLSearchParams(location.search);
+    return params.get("id");
+  }
+
+  function loadCart() {
+    const raw = localStorage.getItem(CART_KEY);
+    if (!raw) return [];
+    try { return JSON.parse(raw) || []; } catch { return []; }
+  }
+
+  function saveCart(items) {
+    localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }
+
+  function addToCart(product, opts) {
+    const cart = loadCart();
+
+    // одинаковыми считаем товар + выбранные параметры
+    const key = `${product.id}|${opts.color||""}|${opts.size||""}`;
+    const existing = cart.find(x => x.key === key);
+
+    if (existing) {
+      existing.qty += opts.qty;
+    } else {
+      cart.push({
+        key,
+        id: product.id,
+        title: product.title,
+        price: product.price,
+        image: product.images?.[0] || "",
+        color: opts.color || "",
+        size: opts.size || "",
+        qty: opts.qty
+      });
+    }
+    saveCart(cart);
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const id = getId();
+    const data = await CatalogAPI.load();
+    const p = data.products.find(x => String(x.id) === String(id));
+
+    if (!p) {
+      document.getElementById("notFound").style.display = "block";
+      return;
+    }
+
+    document.getElementById("productWrap").hidden = false;
+
+    // title
+    document.title = `${p.title} — Simple-CL`;
+    document.getElementById("productTitle").innerText = p.title;
+
+    // image
+    const img = p.images?.[0] || "";
+    document.getElementById("productImg").style.backgroundImage = img ? `url('${img}')` : "none";
+
+    // price
+    const priceEl = document.getElementById("productPrice");
+    if (p.oldPrice && Number(p.oldPrice) > Number(p.price)) {
+      priceEl.innerHTML = `<s>${p.oldPrice} ₽</s> <strong style="font-size:22px">${p.price} ₽</strong>`;
+    } else {
+      priceEl.innerHTML = `<strong style="font-size:22px">${p.price} ₽</strong>`;
+    }
+
+    // meta
+    const meta = [];
+    meta.push(`<span class="pill">${p.gender}</span>`);
+    if (p.category) meta.push(`<span class="pill">${p.category}</span>`);
+    if (p.isSale) meta.push(`<span class="pill sale">SALE</span>`);
+    document.getElementById("productMeta").innerHTML = meta.join("");
+
+    // description
+    document.getElementById("productDesc").innerText = p.description || "Описание отсутствует (демо).";
+
+    // selects
+    const colorSelect = document.getElementById("colorSelect");
+    const sizeSelect = document.getElementById("sizeSelect");
+
+    if (Array.isArray(p.colors) && p.colors.length) {
+      colorSelect.hidden = false;
+      colorSelect.innerHTML = p.colors.map(c => `<option value="${c}">${c}</option>`).join("");
+    }
+
+    if (Array.isArray(p.sizes) && p.sizes.length) {
+      sizeSelect.hidden = false;
+      sizeSelect.innerHTML = p.sizes.map(s => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    // add to cart
+    document.getElementById("btnAdd").addEventListener("click", () => {
+      const qty = Math.max(1, Number(document.getElementById("qty").value || 1));
+      const color = colorSelect.hidden ? "" : colorSelect.value;
+      const size = sizeSelect.hidden ? "" : sizeSelect.value;
+
+      addToCart(p, { qty, color, size });
+      alert("Добавлено в корзину!");
+    });
+  });
+</script>
+
+</body>
+</html>

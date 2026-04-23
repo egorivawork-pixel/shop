@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Мужское — Simple-CL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="./css/style.css">
+  <script defer src="./js/data.js"></script>
+
+  <style>
+    .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+    .filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .select,.input{
+      padding:12px;border-radius:14px;border:1px solid #e3e0dc;outline:none;background:#fff;
+      min-width:180px;
+    }
+    .cart-badge{
+      width:30px;height:30px;border-radius:999px;background:rgba(0,0,0,.06);
+      display:flex;align-items:center;justify-content:center;font-weight:900;
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="nav static">
+  <div class="container nav__row">
+    <nav class="nav__left">
+      <a class="nav__link" href="./women.html">Женское</a>
+      <a class="nav__link active" href="./men.html">Мужское</a>
+      <a class="nav__link" href="./sale.html">SALE</a>
+      <a class="nav__link" href="./index.html">Главная</a>
+      <a class="nav__link" href="./admin.html">Админка</a>
+    </nav>
+
+    <a class="nav__brand" href="./index.html">Simple-CL</a>
+
+    <div class="nav__right" style="display:flex;gap:10px;align-items:center">
+      <a class="nav__link" href="./cart.html">Корзина</a>
+      <div class="cart-badge" id="cartCount">0</div>
+    </div>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container">
+    <div class="topbar">
+      <h1 class="section__title" style="margin:0">Мужское</h1>
+
+      <div class="filters">
+        <select class="select" id="category">
+          <option value="all">Все категории</option>
+        </select>
+
+        <select class="select" id="sort">
+          <option value="new">Сначала новые</option>
+          <option value="price_asc">Цена по возрастанию</option>
+          <option value="price_desc">Цена по убыванию</option>
+          <option value="title">По названию</option>
+        </select>
+
+        <input class="input" id="search" placeholder="Поиск по названию...">
+      </div>
+    </div>
+
+    <div class="catalog-grid" id="grid"></div>
+  </div>
+</main>
+
+<script>
+  const CART_KEY = "simplecl_cart_v1";
+
+  function cartCount() {
+    try {
+      const items = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      return items.reduce((s,x)=>s+(Number(x.qty)||0),0);
+    } catch { return 0; }
+  }
+
+  function setCartCount() {
+    const el = document.getElementById("cartCount");
+    if (el) el.textContent = String(cartCount());
+  }
+
+  function formatRUB(n){ return `${Math.round(Number(n)||0)} ₽`; }
+
+  function uniqueCategories(items){
+    const set = new Set();
+    items.forEach(p => { if (p.category) set.add(p.category); });
+    return Array.from(set).sort();
+  }
+
+  function applyFilters(products){
+    const cat = document.getElementById("category").value;
+    const q = document.getElementById("search").value.trim().toLowerCase();
+    let items = products.slice();
+
+    if (cat !== "all") items = items.filter(p => p.category === cat);
+    if (q) items = items.filter(p => (p.title||"").toLowerCase().includes(q));
+
+    const sort = document.getElementById("sort").value;
+    if (sort === "price_asc") items.sort((a,b)=>(a.price||0)-(b.price||0));
+    if (sort === "price_desc") items.sort((a,b)=>(b.price||0)-(a.price||0));
+    if (sort === "title") items.sort((a,b)=>(a.title||"").localeCompare(b.title||""));
+    if (sort === "new") items.sort((a,b)=>(String(b.id)).localeCompare(String(a.id)));
+
+    return items;
+  }
+
+  function render(products){
+    const grid = document.getElementById("grid");
+    if (!products.length) {
+      grid.innerHTML = `<p class="card__text">Товаров пока нет. Добавь их в админке.</p>`;
+      return;
+    }
+
+    grid.innerHTML = products.map(p => {
+      const img = (p.images && p.images[0]) ? p.images[0] : "";
+      const old = p.isSale && p.oldPrice ? `<s>${formatRUB(p.oldPrice)}</s>` : "";
+      return `
+        <article class="product-card">
+          <div class="product-card__img" style="background-image:url('${img}')"></div>
+          <div class="product-card__body">
+            <div class="product-card__title">${p.title || "Товар"}</div>
+            <div class="product-card__price">
+              ${old}
+              <strong>${formatRUB(p.price)}</strong>
+            </div>
+            <a href="./product.html?id=${encodeURIComponent(p.id)}" class="btn btn--ghost">Подробнее</a>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    setCartCount();
+
+    const data = await CatalogAPI.load();
+    const menAll = (data.products || []).filter(p => p.gender === "men");
+
+    const catSel = document.getElementById("category");
+    uniqueCategories(menAll).forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      catSel.appendChild(opt);
+    });
+
+    const update = () => render(applyFilters(menAll));
+    document.getElementById("category").addEventListener("change", update);
+    document.getElementById("sort").addEventListener("change", update);
+    document.getElementById("search").addEventListener("input", update);
+
+    update();
+  });
+</script>
+
+</body>
+</html>

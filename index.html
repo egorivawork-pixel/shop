@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple-CL — Одежда для жизни</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./css/style.css" />
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/app.js"></script>
+
+  <style>
+    .admin-modal{
+      position:fixed; inset:0;
+      background:rgba(10, 10, 10, 0.45);
+      display:none; align-items:center; justify-content:center;
+      z-index:9999;
+      padding:20px;
+    }
+    .admin-modal.active{display:flex}
+    .admin-box{
+      background:#fff;padding:22px;border-radius:24px;width:min(360px, 100%);
+      display:grid;gap:12px; box-shadow:0 24px 70px rgba(0,0,0,.20);
+    }
+    .admin-actions{display:flex;gap:10px;flex-wrap:wrap}
+  </style>
+</head>
+
+<body>
+  <section class="hero" id="top">
+    <div class="hero__bg" aria-hidden="true"></div>
+    <div class="hero__overlay" aria-hidden="true"></div>
+
+    <header class="nav">
+      <div class="container nav__row">
+        <nav class="nav__left">
+          <a class="nav__link" href="./women.html">Женское</a>
+          <a class="nav__link" href="./men.html">Мужское</a>
+          <a class="nav__link" href="./sale.html">SALE</a>
+          <a class="nav__link js-scroll" href="#contact">Контакты</a>
+          <a class="nav__link js-scroll" href="#delivery">Доставка</a>
+        </nav>
+
+        <a class="nav__brand" href="./index.html">SIMPLE-CL</a>
+
+        <div class="nav__right">
+          <a class="nav__phone" href="tel:+79219996699">8 (921) 999-66-99</a>
+          <button class="btn btn--ghost" id="openAdmin" type="button">Войти как админ</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="container hero__content hero__content--grid">
+      <div class="hero__main">
+        <div class="hero__badge">Новая главная коллекция</div>
+        <h1 class="hero__title">Минималистичная одежда на каждый день</h1>
+        <p class="hero__subtitle hero__subtitle--wide">
+          База, которая легко сочетается между собой: спокойные оттенки, аккуратные силуэты и вещи,
+          которые хочется носить каждый день.
+        </p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary btn--lg" href="./catalog.html">Смотреть каталог</a>
+          <a class="btn btn--light btn--lg js-scroll" href="#catalog">Популярные позиции</a>
+        </div>
+
+        <div class="hero__kpis">
+          <div class="hero__kpi">
+            <strong>Женское</strong>
+            <span>базовые и акцентные модели</span>
+          </div>
+          <div class="hero__kpi">
+            <strong>Мужское</strong>
+            <span>чистый крой и универсальные вещи</span>
+          </div>
+          <div class="hero__kpi">
+            <strong>SALE</strong>
+            <span>выбранные модели со скидками</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__showcase showcase">
+        <a class="showcase__card showcase__card--women" href="./women.html">
+          <span class="showcase__label">Женское</span>
+          <strong>Платья, рубашки, топы и база на каждый день</strong>
+          <span class="showcase__link">Перейти →</span>
+        </a>
+
+        <a class="showcase__card showcase__card--men" href="./men.html">
+          <span class="showcase__label">Мужское</span>
+          <strong>Футболки, худи, брюки и спокойные оттенки</strong>
+          <span class="showcase__link">Открыть раздел →</span>
+        </a>
+
+        <a class="showcase__card showcase__card--sale" href="./sale.html">
+          <span class="showcase__label">Скидки</span>
+          <strong>Подборка вещей по более приятной цене</strong>
+          <span class="showcase__link">Смотреть SALE →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--compact">
+    <div class="container feature-grid">
+      <a class="feature-card" href="./women.html">
+        <div class="feature-card__icon">01</div>
+        <h2 class="feature-card__title">Женская коллекция</h2>
+        <p class="feature-card__text">Лаконичные образы, которые легко собрать в капсулу.</p>
+      </a>
+
+      <a class="feature-card" href="./men.html">
+        <div class="feature-card__icon">02</div>
+        <h2 class="feature-card__title">Мужская коллекция</h2>
+        <p class="feature-card__text">Универсальная база для повседневного гардероба.</p>
+      </a>
+
+      <a class="feature-card" href="./sale.html">
+        <div class="feature-card__icon">03</div>
+        <h2 class="feature-card__title">Актуальные скидки</h2>
+        <p class="feature-card__text">Модели, которые можно забрать выгоднее уже сейчас.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="section" id="catalog">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <div class="section__eyebrow">Популярное на главной</div>
+          <h2 class="section__title">Выбери свой раздел</h2>
+        </div>
+        <a class="section__more" href="./catalog.html">Открыть весь каталог</a>
+      </div>
+
+      <div class="section__sub">Женское</div>
+      <div class="cards" id="homeWomenCards"></div>
+
+      <div class="section__sub section__sub--mt">Мужское</div>
+      <div class="cards" id="homeMenCards"></div>
+
+      <div class="section__sub section__sub--mt">SALE</div>
+      <div class="cards" id="homeSaleCards"></div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="about">
+    <div class="container why">
+      <div class="section__head section__head--left">
+        <div>
+          <div class="section__eyebrow">Почему нас выбирают</div>
+          <h2 class="section__title">Вещи, которые легко вписываются в обычную жизнь</h2>
+        </div>
+      </div>
+
+      <div class="why__grid">
+        <div class="why__left">
+          <div class="why__item">
+            <div class="why__icon">✦</div>
+            <div>
+              <div class="why__title">Спокойная палитра</div>
+              <div class="why__text">Оттенки и фасоны, которые легко сочетать между собой без лишней сложности.</div>
+            </div>
+          </div>
+
+          <div class="why__item">
+            <div class="why__icon">✦</div>
+            <div>
+              <div class="why__title">Комфорт на каждый день</div>
+              <div class="why__text">Свободная посадка, приятные ткани и вещи, которые удобно носить долго.</div>
+            </div>
+          </div>
+
+          <div class="why__item">
+            <div class="why__icon">✦</div>
+            <div>
+              <div class="why__title">Минималистичный стиль</div>
+              <div class="why__text">Чистые линии и аккуратный дизайн без перегруженных деталей.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="why__right">
+          <div class="why__img">
+            <div class="why__badge">Simple-CL</div>
+            <div class="why__quote">
+              «Одежда для жизни» — это вещи, которые не спорят с человеком, а помогают ему чувствовать себя уверенно каждый день.
+            </div>
+            <div class="why__mini-grid">
+              <div>
+                <strong>База</strong>
+                <span>на каждый сезон</span>
+              </div>
+              <div>
+                <strong>Комфорт</strong>
+                <span>без перегруженного дизайна</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="container contact contact--grid">
+      <div class="contact__intro">
+        <div class="section__eyebrow">Контакты</div>
+        <h2 class="section__title">Свяжитесь с нами по любым вопросам</h2>
+        <div class="contact__subtitle">
+          Поможем с выбором, ответим по наличию, подскажем по заказу и расскажем про актуальные предложения.
+        </div>
+
+        <div class="contact__info-card">
+          <div><strong>Телефон:</strong> <a href="tel:+79219996699">8 (921) 999-66-99</a></div>
+          <div><strong>Формат:</strong> онлайн-каталог и оформление заказа</div>
+          <div><strong>Ответ:</strong> стараемся отвечать максимально быстро</div>
+        </div>
+      </div>
+
+      <form class="form" id="contactForm">
+        <input class="input" placeholder="Ваше имя" />
+        <input class="input" placeholder="Ваш E-mail" />
+        <textarea class="textarea" rows="5" placeholder="Ваш вопрос"></textarea>
+        <button class="btn btn--primary" type="button">Отправить</button>
+
+        <div class="form__note">
+          Нажимая на кнопку, вы даете согласие на обработку персональных данных и соглашаетесь с политикой конфиденциальности.
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <footer class="footer" id="delivery">
+    <div class="container footer__grid">
+      <div>
+        <div class="footer__brand">Simple-CL</div>
+        <div class="footer__muted">Демо-каталог одежды с обновлённой главной страницей.</div>
+      </div>
+
+      <div class="footer__links">
+        <a href="./women.html">Женское</a>
+        <a href="./men.html">Мужское</a>
+        <a href="./sale.html">SALE</a>
+        <a href="./admin.html">Админка</a>
+      </div>
+
+      <div class="footer__contacts">
+        <a class="footer__phone" href="tel:+79219996699">8 (921) 999-66-99</a>
+        <div class="footer__muted">Доставка и подробности можно вынести сюда отдельным текстом.</div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="admin-modal" id="adminModal">
+    <div class="admin-box">
+      <div style="font-weight:900;font-size:18px">Вход администратора</div>
+      <input class="input" id="adminPass" type="password" placeholder="Пароль">
+      <div class="admin-actions">
+        <button class="btn btn--primary" id="loginAdmin" type="button">Войти</button>
+        <button class="btn btn--ghost" id="closeAdmin" type="button">Отмена</button>
+      </div>
+      <div class="mini">Пароль: admin123</div>
+    </div>
+  </div>
+</body>
+</html>

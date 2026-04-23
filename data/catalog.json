@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "shopName": "Simple-CL",
+    "updatedAt": "2026-01-26",
+    "currency": "₽"
+  },
+  "products": [
+    {
+      "id": "w001",
+      "title": "Платье минимал",
+      "gender": "women",
+      "category": "dresses",
+      "price": 3990,
+      "oldPrice": 0,
+      "colors": ["молочный", "бежевый"],
+      "sizes": ["XS", "S", "M", "L"],
+      "isSale": false,
+      "images": [
+        "https://sam-basket-cdn-06.geobasket.ru/vol8465/part846578/846578460/images/big/1.webp"
+      ],
+      "description": "Платье простого кроя на каждый день. Мягкая посадка и чистые линии."
+    },
+    {
+      "id": "w002",
+      "title": "Топ базовый",
+      "gender": "women",
+      "category": "tops",
+      "price": 1490,
+      "oldPrice": 0,
+      "colors": ["белый", "черный", "бежевый"],
+      "sizes": ["XS", "S", "M", "L"],
+      "isSale": false,
+      "images": [
+        "https://sam-basket-cdn-07.geobasket.ru/vol5572/part557286/557286293/images/big/1.webp"
+      ],
+      "description": "Базовый топ без принтов. Легкий и удобный — на каждый день."
+    },
+    {
+      "id": "w003",
+      "title": "Брюки свободные",
+      "gender": "women",
+      "category": "pants",
+      "price": 3290,
+      "oldPrice": 3990,
+      "colors": ["бежевый"],
+      "sizes": ["S", "M", "L"],
+      "isSale": true,
+      "images": [
+        "https://i.pinimg.com/736x/39/85/b7/3985b7725ca45de6673dba8a537a80b7.jpg"
+      ],
+      "description": "Свободный крой и материал, не сковывающий движения. Универсальная база."
+    },
+    {
+      "id": "w004",
+      "title": "Рубашка оверсайз",
+      "gender": "women",
+      "category": "tops",
+      "price": 2890,
+      "oldPrice": 0,
+      "colors": ["белый", "песочный"],
+      "sizes": ["S", "M", "L"],
+      "isSale": false,
+      "images": [
+        "https://sam-basket-cdn-06.geobasket.ru/vol3129/part312941/312941468/images/big/1.webp"
+      ],
+      "description": "Оверсайз посадка и мягкая ткань. Хорошо сочетается с джинсами и брюками."
+    },
+    {
+      "id": "w005",
+      "title": "Платье-комбинация",
+      "gender": "women",
+      "category": "dresses",
+      "price": 3590,
+      "oldPrice": 4290,
+      "colors": ["черный", "шоколадный"],
+      "sizes": ["XS", "S", "M"],
+      "isSale": true,
+      "images": [
+        "https://sam-basket-cdn-06.geobasket.ru/vol353/part35397/35397964/images/big/1.webp"
+      ],
+      "description": "Лаконичное платье-комбинация. Подходит для дневных и вечерних образов."
+    },
+
+    {
+      "id": "m001",
+      "title": "Футболка без принта",
+      "gender": "men",
+      "category": "tshirts",
+      "price": 1790,
+      "oldPrice": 0,
+      "colors": ["песочный", "черный", "белый"],
+      "sizes": ["S", "M", "L", "XL"],
+      "isSale": false,
+      "images": [
+        "https://sam-basket-cdn-03.geobasket.ru/vol128/part12801/12801489/images/big/1.webp"
+      ],
+      "description": "Плотная ткань и аккуратная посадка. Универсальная футболка на каждый день."
+    },
+    {
+      "id": "m002",
+      "title": "Свитшот комфорт",
+      "gender": "men",
+      "category": "sweatshirts",
+      "price": 3490,
+      "oldPrice": 0,
+      "colors": ["хаки", "графит"],
+      "sizes": ["M", "L", "XL"],
+      "isSale": false,
+      "images": [
+        "https://i.pinimg.com/736x/e9/06/84/e9068466cc81f91c88a9252c02c33e39.jpg"
+      ],
+      "description": "Тепло, мягкость и комфорт. Отличная база для города."
+    },
+    {
+      "id": "m003",
+      "title": "Джинсы прямые",
+      "gender": "men",
+      "category": "pants",
+      "price": 4290,
+      "oldPrice": 5600,
+      "colors": ["синий"],
+      "sizes": ["M", "L", "XL"],
+      "isSale": true,
+      "images": [
+        "https://sam-basket-cdn-02.geobasket.ru/vol2349/part234959/234959200/images/hq/1.webp"
+      ],
+      "description": "Прямой крой. Материал держит форму и не мешает движению."
+    },
+    {
+      "id": "m004",
+      "title": "Рубашка базовая",
+      "gender": "men",
+      "category": "tops",
+      "price": 2990,
+      "oldPrice": 0,
+      "colors": ["белый", "голубой"],
+      "sizes": ["S", "M", "L", "XL"],
+      "isSale": false,
+      "images": [
+        "https://sam-basket-cdn-03.geobasket.ru/vol8202/part820246/820246929/images/hq/1.webp"
+      ],
+      "description": "Рубашка базового кроя. Подходит под джинсы и брюки."
+    },
+    {
+      "id": "m005",
+      "title": "Футболка premium",
+      "gender": "men",
+      "category": "tshirts",
+      "price": 1990,
+      "oldPrice": 2490,
+      "colors": ["черный"],
+      "sizes": ["M", "L", "XL"],
+      "isSale": true,
+      "images": [
+        "https://sam-basket-cdn-05.geobasket.ru/vol3018/part301856/301856163/images/big/1.webp"
+      ],
+      "description": "Более плотная ткань и усиленная горловина. Отличная посадка."
+    }
+  ]
+}

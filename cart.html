@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Корзина — Simple-CL</title>
+
+  <link rel="stylesheet" href="./css/style.css" />
+
+  <style>
+    .cart-wrap{display:grid;gap:18px}
+    .cart-card{background:#fff;border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.06);padding:16px}
+    .cart-grid{display:grid;grid-template-columns:1fr;gap:16px}
+    @media(min-width:980px){.cart-grid{grid-template-columns:1fr 360px}}
+    .cart-item{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #eee}
+    .cart-item:last-child{border-bottom:none}
+    .cart-img{width:84px;height:110px;border-radius:14px;background:#f2f2f2;background-size:cover;background-position:center}
+    .cart-title{font-weight:800}
+    .cart-meta{font-size:13px;color:#666;display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+    .cart-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .cart-qty{display:flex;align-items:center;gap:8px}
+    .qty-input{width:86px;padding:10px 12px;border:1px solid #e6e6e6;border-radius:12px}
+    .btn.btn--danger{background:#d83b3b;color:#fff;border:0}
+    .btn.btn--danger:hover{filter:brightness(.95)}
+    .sum-row{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+    .sum-row b{font-size:18px}
+    .muted{color:#777;font-size:13px;line-height:1.4}
+  </style>
+</head>
+
+<body>
+
+<header class="nav static">
+  <div class="container nav__row">
+    <nav class="nav__left">
+      <a class="nav__link" href="./women.html">Женское</a>
+      <a class="nav__link" href="./men.html">Мужское</a>
+      <a class="nav__link" href="./sale.html">SALE</a>
+      <a class="nav__link" href="./admin.html">Админка</a>
+    </nav>
+
+    <a class="nav__brand" href="./index.html">Simple-CL</a>
+
+    <div class="nav__right">
+      <a class="nav__link active" href="./cart.html">Корзина</a>
+    </div>
+  </div>
+</header>
+
+<main class="section">
+  <div class="container cart-wrap">
+    <h1 class="section__title" style="margin:0">Корзина</h1>
+
+    <div class="cart-grid">
+
+      <section class="cart-card">
+        <div id="cartList"></div>
+        <div id="empty" class="muted" style="display:none">
+          Корзина пуста. Перейди в <a href="./women.html">женский</a> или <a href="./men.html">мужской</a> каталог и добавь товары.
+        </div>
+      </section>
+
+      <aside class="cart-card">
+        <h2 style="margin:0 0 10px 0">Итого</h2>
+
+        <div class="sum-row">
+          <span>Товаров</span>
+          <b id="sumItems">0</b>
+        </div>
+
+        <div class="sum-row">
+          <span>Сумма</span>
+          <b id="sumPrice">0 ₽</b>
+        </div>
+
+        <div class="sum-row">
+          <span>Доставка (демо)</span>
+          <b id="sumDelivery">0 ₽</b>
+        </div>
+
+        <div class="sum-row" style="border-top:1px solid #eee;padding-top:10px;margin-top:10px">
+          <span>К оплате</span>
+          <b id="sumTotal">0 ₽</b>
+        </div>
+
+        <button class="btn btn--primary btn--lg" id="btnCheckout" style="margin-top:12px;width:100%">
+          Оформить заказ (демо)
+        </button>
+
+        <div class="muted" style="margin-top:10px">
+          Демо: заказ не отправляется. Корзина хранится в браузере (localStorage).
+        </div>
+
+        <button class="btn btn--ghost" id="btnClear" style="margin-top:12px;width:100%">
+          Очистить корзину
+        </button>
+      </aside>
+
+    </div>
+  </div>
+</main>
+
+<script>
+  const CART_KEY = "simplecl_cart_v1";
+
+  function loadCart() {
+    const raw = localStorage.getItem(CART_KEY);
+    if (!raw) return [];
+    try { return JSON.parse(raw) || []; } catch { return []; }
+  }
+
+  function saveCart(items) {
+    localStorage.setItem(CART_KEY, JSON.stringify(items));
+  }
+
+  function formatRUB(n) {
+    return `${Math.round(Number(n) || 0)} ₽`;
+  }
+
+  function calc(items) {
+    const count = items.reduce((s, x) => s + (Number(x.qty) || 0), 0);
+    const sum = items.reduce((s, x) => s + (Number(x.qty) || 0) * (Number(x.price) || 0), 0);
+
+    // доставка демо: бесплатно от 6000, иначе 350
+    const delivery = sum >= 6000 || sum === 0 ? 0 : 350;
+    return { count, sum, delivery, total: sum + delivery };
+  }
+
+  function render() {
+    const list = document.getElementById("cartList");
+    const empty = document.getElementById("empty");
+
+    const items = loadCart();
+
+    if (!items.length) {
+      list.innerHTML = "";
+      empty.style.display = "block";
+    } else {
+      empty.style.display = "none";
+      list.innerHTML = items.map(i => `
+        <div class="cart-item" data-key="${i.key}">
+          <div class="cart-img" style="background-image:url('${i.image || ""}')"></div>
+
+          <div>
+            <div class="cart-title">${i.title || "Товар"}</div>
+            <div class="cart-meta">
+              ${i.color ? `<span>Цвет: <b>${i.color}</b></span>` : ""}
+              ${i.size ? `<span>Размер: <b>${i.size}</b></span>` : ""}
+              <span>Цена: <b>${formatRUB(i.price)}</b></span>
+            </div>
+
+            <div class="cart-row">
+              <div class="cart-qty">
+                <span class="muted">Кол-во:</span>
+                <input class="qty-input" type="number" min="1" value="${i.qty}" data-action="qty" />
+              </div>
+
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <div><b>${formatRUB((Number(i.qty)||0) * (Number(i.price)||0))}</b></div>
+                <button class="btn btn--danger" data-action="remove">Удалить</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const { count, sum, delivery, total } = calc(items);
+    document.getElementById("sumItems").innerText = count;
+    document.getElementById("sumPrice").innerText = formatRUB(sum);
+    document.getElementById("sumDelivery").innerText = formatRUB(delivery);
+    document.getElementById("sumTotal").innerText = formatRUB(total);
+  }
+
+  function updateQty(key, qty) {
+    const items = loadCart();
+    const it = items.find(x => x.key === key);
+    if (!it) return;
+    it.qty = Math.max(1, Number(qty) || 1);
+    saveCart(items);
+    render();
+  }
+
+  function removeItem(key) {
+    const items = loadCart().filter(x => x.key !== key);
+    saveCart(items);
+    render();
+  }
+
+  function clearCart() {
+    saveCart([]);
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    render();
+
+    document.getElementById("cartList").addEventListener("input", (e) => {
+      const input = e.target.closest('input[data-action="qty"]');
+      if (!input) return;
+
+      const item = e.target.closest(".cart-item");
+      if (!item) return;
+
+      updateQty(item.dataset.key, input.value);
+    });
+
+    document.getElementById("cartList").addEventListener("click", (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const item = e.target.closest(".cart-item");
+      if (!item) return;
+
+      if (btn.dataset.action === "remove") removeItem(item.dataset.key);
+    });
+
+    document.getElementById("btnClear").addEventListener("click", () => {
+      if (confirm("Очистить корзину?")) clearCart();
+    });
+
+    document.getElementById("btnCheckout").addEventListener("click", () => {
+      const items = loadCart();
+      if (!items.length) {
+        alert("Корзина пуста.");
+        return;
+      }
+      alert("Демо: заказ оформлен (на самом деле нет 🙂).");
+    });
+  });
+</script>
+
+</body>
+</html>
